@@ -19,10 +19,10 @@
   </header>
 
   <main>
-    <!-- Seleção de Aluno -->
+    <!-- Tela 1: Seleção de Aluno e Consulta de Situação -->
     <div class="card" id="cardLogin">
-      <h2>Avaliação Online - Portugol Studio</h2>
-      <p style="margin-bottom: 20px; color: #666;">Selecione seu nome na lista abaixo para iniciar. Cada estudante tem direito a apenas 1 tentativa.</p>
+      <h2>Avaliação Online - 2ª Chamada / Recuperação</h2>
+      <p style="margin-bottom: 20px; color: #666;">Selecione seu nome na lista oficial abaixo para verificar sua nota anterior e iniciar a avaliação.</p>
       
       <div class="form-group">
         <label for="studentSelect">Nome do Estudante:</label>
@@ -30,10 +30,15 @@
           <option value="">-- Selecione seu nome --</option>
         </select>
       </div>
-      <button class="btn-primary" id="btnStart">Iniciar Avaliação</button>
+
+      <!-- Caixa dinâmica que exibe o status da 1ª chamada e o botão específico -->
+      <div id="statusBox" style="display: none; background: #f8f9fa; padding: 20px; border-radius: 6px; border: 1px solid var(--border-color); margin-top: 15px;">
+        <p id="statusMessage" style="font-size: 1.05rem; margin-bottom: 15px; line-height: 1.5;"></p>
+        <button class="btn-primary" id="btnStart">Iniciar</button>
+      </div>
     </div>
 
-    <!-- Prova -->
+    <!-- Tela 2: Prova Objetiva -->
     <div class="card" id="cardQuiz" style="display: none;">
       <h2 id="studentGreeting" style="margin-bottom: 20px; border-bottom: 2px solid var(--border-color); padding-bottom: 10px;"></h2>
       <form id="quizForm">
@@ -42,7 +47,7 @@
       </form>
     </div>
 
-    <!-- Sucesso -->
+    <!-- Tela 3: Confirmação de Envio -->
     <div class="card" id="cardSuccess" style="display: none; text-align: center;">
       <h2 style="color: #27ae60; margin-bottom: 15px;">Avaliação Concluída!</h2>
       <p>Suas respostas foram gravadas com sucesso no sistema.</p>

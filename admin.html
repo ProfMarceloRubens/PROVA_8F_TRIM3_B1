@@ -19,32 +19,32 @@
   </header>
 
   <main>
-    <!-- Métricas da Turma 8F -->
+    <!-- Métricas Consolidadas da Turma (33 Estudantes) -->
     <div class="metrics-grid">
       <div class="metric-card">
-        <h3>Total de Envios</h3>
-        <p id="mTotal">0 / 32</p>
+        <h3>Envios (2ª Etapa)</h3>
+        <p id="mTotal">0 / 33</p>
       </div>
       <div class="metric-card">
-        <h3>Média da Turma</h3>
+        <h3>Média (Notas Finais)</h3>
         <p id="mAverage">0.0</p>
       </div>
       <div class="metric-card">
-        <h3>Maior Nota</h3>
+        <h3>Maior Nota Final</h3>
         <p id="mMax">0.0</p>
       </div>
       <div class="metric-card">
-        <h3>Menor Nota</h3>
+        <h3>Menor Nota Final</h3>
         <p id="mMin">0.0</p>
       </div>
     </div>
 
     <div class="card">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
-        <h2>Resultados dos Alunos (8ºF)</h2>
-        <div style="display: flex; gap: 10px;">
+        <h2>Consolidado da Turma (8ºF)</h2>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
           <button class="btn-primary" id="btnExportCSV" style="width: auto;">Baixar Relatório (CSV)</button>
-          <button class="btn-primary" id="btnResetData" style="width: auto; background-color: #c0392b;">Limpar/Resetar Dados</button>
+          <button class="btn-primary" id="btnResetData" style="width: auto; background-color: #c0392b;">Limpar 2ª Etapa</button>
         </div>
       </div>
 
@@ -53,13 +53,14 @@
           <thead>
             <tr>
               <th>Estudante</th>
-              <th>Nota (máx 3,0)</th>
-              <th>Acertos</th>
-              <th>Data e Horário</th>
+              <th>1ª Chamada</th>
+              <th>2ª Chamada / Rec.</th>
+              <th>Nota Final (Maior)</th>
+              <th>Data/Hora (2ª Etapa)</th>
             </tr>
           </thead>
           <tbody>
-            <tr><td colspan="4">Carregando dados do banco...</td></tr>
+            <tr><td colspan="5">Carregando dados do banco...</td></tr>
           </tbody>
         </table>
       </div>

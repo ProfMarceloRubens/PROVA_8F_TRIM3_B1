@@ -20,6 +20,24 @@ body {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  /* Bloqueio de seleção de texto para dificultar cópia */
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+/* Proteção Anti-Impressão / Salvar em PDF (Ctrl + P) */
+@media print {
+  body {
+    display: none !important;
+  }
+}
+
+/* Desfoque visual ativado quando o estudante sai da aba */
+.blur-protection {
+  filter: blur(12px);
+  pointer-events: none;
 }
 
 header {
@@ -99,6 +117,7 @@ select, input[type="password"] {
   border: 1px solid var(--border-color);
   border-radius: 6px;
   font-size: 1rem;
+  background-color: #fff;
 }
 
 .btn-primary {
@@ -204,6 +223,7 @@ th {
   font-weight: 600;
 }
 
+/* Ajustes para Smartphones */
 @media (max-width: 600px) {
   header {
     flex-direction: column;
@@ -220,25 +240,4 @@ th {
   .btn-primary {
     padding: 14px 18px;
   }
-}
-
-/* Impedir seleção de texto em toda a página */
-body {
-  -webkit-user-select: none; /* Safari / Chrome */
-  -moz-user-select: none;    /* Firefox */
-  -ms-user-select: none;     /* IE / Edge */
-  user-select: none;         /* Padrão */
-}
-
-/* Ocultar conteúdo se o aluno tentar Imprimir (Ctrl + P) ou salvar PDF */
-@media print {
-  body {
-    display: none !important;
-  }
-}
-
-/* Blur visual de proteção quando a aba perde o foco */
-.blur-protection {
-  filter: blur(12px);
-  pointer-events: none;
 }
