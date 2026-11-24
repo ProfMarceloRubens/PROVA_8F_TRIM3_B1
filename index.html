@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Avaliação de Educação Digital e Programação - 8ºF CESF</title>
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
   <header>
     <div class="logo-container">
@@ -19,11 +21,11 @@
   </header>
 
   <main>
-    <!-- Tela 1: Seleção de Aluno e Consulta de Situação -->
+    <!-- Tela 1: Seleção de Aluno e Painel de Avaliações -->
     <div class="card" id="cardLogin">
-      <h2>Avaliação Online - 2ª Chamada / Recuperação</h2>
-      <p style="margin-bottom: 20px; color: #666;">Selecione seu nome na lista oficial abaixo para verificar sua nota anterior e iniciar a avaliação.</p>
-      
+      <h2>Portal de Avaliações - 8º Ano F</h2>
+      <p style="margin-bottom: 20px; color: #666;">Selecione seu nome na lista oficial abaixo para visualizar suas notas anteriores e acessar as avaliações disponíveis.</p>
+
       <div class="form-group">
         <label for="studentSelect">Nome do Estudante:</label>
         <select id="studentSelect">
@@ -31,30 +33,47 @@
         </select>
       </div>
 
-      <!-- Caixa dinâmica que exibe o status da 1ª chamada e o botão específico -->
-      <div id="statusBox" style="display: none; background: #f8f9fa; padding: 20px; border-radius: 6px; border: 1px solid var(--border-color); margin-top: 15px;">
-        <p id="statusMessage" style="font-size: 1.05rem; margin-bottom: 15px; line-height: 1.5;"></p>
-        <button class="btn-primary" id="btnStart">Iniciar</button>
+      <!-- Painel Individual com as 3 Etapas -->
+      <div id="studentDashboard" style="display: none; margin-top: 20px;">
+        <h3 id="dashboardTitle" style="margin-bottom: 15px; color: var(--accent-color); border-bottom: 1px solid var(--border-color); padding-bottom: 8px;"></h3>
+
+        <!-- Etapa 1: Prova 1 (1ª Chamada) -->
+        <div class="exam-option-card" id="boxProva1"></div>
+
+        <!-- Etapa 2: Recuperação da Prova 1 -->
+        <div class="exam-option-card" id="boxRec"></div>
+
+        <!-- Etapa 3: Prova 2 (30 questões - 0,1 cada) -->
+        <div class="exam-option-card" id="boxProva2"></div>
       </div>
     </div>
 
     <!-- Tela 2: Prova Objetiva -->
     <div class="card" id="cardQuiz" style="display: none;">
-      <h2 id="studentGreeting" style="margin-bottom: 20px; border-bottom: 2px solid var(--border-color); padding-bottom: 10px;"></h2>
+      <div style="border-bottom: 2px solid var(--border-color); padding-bottom: 10px; margin-bottom: 20px;">
+        <h2 id="studentGreeting"></h2>
+        <p id="examSubtitle" style="color: var(--primary-color); font-weight: 600; margin-top: 5px;"></p>
+      </div>
       <form id="quizForm">
         <div id="questionsContainer"></div>
         <button type="submit" class="btn-primary" style="margin-top: 20px;">Finalizar e Enviar Prova</button>
       </form>
     </div>
 
-    <!-- Tela 3: Confirmação de Envio -->
+    <!-- Tela 3: Confirmação e Exibição Imediata da Nota -->
     <div class="card" id="cardSuccess" style="display: none; text-align: center;">
-      <h2 style="color: #27ae60; margin-bottom: 15px;">Avaliação Concluída!</h2>
-      <p>Suas respostas foram gravadas com sucesso no sistema.</p>
-      <p style="margin-top: 10px; color: #7f8c8d;">Você já pode fechar esta página.</p>
+      <h2 style="color: #27ae60; margin-bottom: 15px;">Avaliação Concluída com Sucesso!</h2>
+      <div id="resultSummaryBox" style="background: #f8f9fa; border: 1px solid var(--border-color); border-radius: 8px; padding: 20px; margin: 20px auto; max-width: 450px;">
+        <p style="font-size: 1.1rem; color: #555;">Seu desempenho nesta avaliação:</p>
+        <p id="finalScoreDisplay" style="font-size: 2.2rem; font-weight: 700; color: var(--primary-color); margin: 10px 0;"></p>
+        <p id="finalHitsDisplay" style="font-size: 1rem; color: #2c3e50;"></p>
+      </div>
+      <p style="margin-bottom: 20px; color: #7f8c8d;">Suas respostas já foram registradas no banco de dados do Prof. Marcelo.</p>
+      <button class="btn-primary" id="btnBackHome" style="max-width: 280px;">Voltar ao Painel do Estudante</button>
     </div>
   </main>
 
-  <script type="module" src="script.js"></script>
+  <script src="script.js"></script>
 </body>
+
 </html>
