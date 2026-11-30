@@ -66,7 +66,7 @@ const studentList = [
 ];
 
 // ==========================================
-// 3A. BANCO ORIGINAL DE 30 QUESTÕES (PROVA 1 & RECUPERAÇÃO - 15q x 0,2 = 3,0)
+// 3A. BANCO ORIGINAL DE 30 QUESTÕES (PROVA 1 & RECUPERAÇÃO 1 - 15q x 0,2 = 3,0)
 // ==========================================
 const questionBankP1 = [
   { id: 1, text: "O Portugol é uma linguagem de programação criada com o objetivo de:", options: ["Ensinar a lógica de programação em português", "Desenvolver jogos em 3D profissionais", "Substituir o HTML nos sites", "Criar aplicativos para celulares Android"], answer: "Ensinar a lógica de programação em português" },
@@ -102,8 +102,8 @@ const questionBankP1 = [
 ];
 
 // ==========================================
-// 3B. BANCO EXPANSIVO PROVA 2 (42 QUESTÕES: PORTUGOL, ED. DIGITAL, COMPUTAÇÃO BÁSICA E IA)
-// Sorteia 30 questões por estudante | Valor: 0,1 cada (Total 3,0)
+// 3B. BANCO EXPANSIVO PROVA 2 & RECUPERAÇÃO 2 (42 QUESTÕES: PORTUGOL, ED. DIGITAL, COMPUTAÇÃO BÁSICA E IA)
+// Prova 2: Sorteia 30 questões x 0,1 = 3,0 | Recuperação 2: Sorteia 25 questões x 0,2 = 5,0
 // ==========================================
 const questionBankP2 = [
   // --- BLOCO 1: PORTUGOL (CONHECIMENTO E INTERPRETAÇÃO DE CÓDIGO) ---
@@ -557,7 +557,7 @@ const questionBankP2 = [
 
 // Variáveis Globais
 let selectedStudent = "";
-let currentExamMode = ""; // "P1", "REC" ou "P2"
+let currentExamMode = ""; // "P1", "REC", "P2" ou "REC2"
 let selectedQuestions = [];
 let focusLossCount = 0;
 let consolidatedRows = [];
@@ -656,7 +656,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // ==========================================
-// 6. LÓGICA DO ESTUDANTE (PROVA 1, RECUPERAÇÃO E PROVA 2)
+// 6. LÓGICA DO ESTUDANTE (PROVA 1, REC 1, PROVA 2 E REC 2)
 // ==========================================
 function initStudentPage() {
   const select = document.getElementById("studentSelect");
@@ -704,21 +704,25 @@ async function renderStudentDashboard() {
   const boxP1 = document.getElementById("boxProva1");
   const boxRec = document.getElementById("boxRec");
   const boxP2 = document.getElementById("boxProva2");
+  const boxRec2 = document.getElementById("boxRec2");
 
   boxP1.innerHTML = "<p>Consultando banco de dados...</p>";
   boxRec.innerHTML = "";
   boxP2.innerHTML = "";
+  boxRec2.innerHTML = "";
 
   try {
-    const [dataP1, dataRec, dataP2] = await Promise.all([
+    const [dataP1, dataRec, dataP2, dataRec2] = await Promise.all([
       dbGet("evaluations_8f"),
       dbGet("evaluations_8f_rec"),
-      dbGet("evaluations_8f_p2")
+      dbGet("evaluations_8f_p2"),
+      dbGet("evaluations_8f_p2_rec")
     ]);
 
     const recP1 = findStudentRecord(dataP1, selectedStudent);
     const recRecuperacao = findStudentRecord(dataRec, selectedStudent);
     const recP2 = findStudentRecord(dataP2, selectedStudent);
+    const recRecuperacao2 = findStudentRecord(dataRec2, selectedStudent);
 
     // --- 1. BLOCO PROVA 1 ---
     if (recP1 && recP1.score !== undefined) {
@@ -763,7 +767,7 @@ async function renderStudentDashboard() {
           <h4>2. Recuperação da Prova 1 (15 questões)</h4>
           <p>Tentativa única para melhorar a nota da Prova 1 (Vale até 3,0 pontos - 0,2 cada).</p>
         </div>
-        <button class="btn-action" id="btnStartRec">Realizar Recuperação</button>
+        <button class="btn-action" id="btnStartRec">Realizar Recuperação 1</button>
       `;
       document.getElementById("btnStartRec").addEventListener("click", () => startQuiz("REC"));
     }
@@ -788,6 +792,26 @@ async function renderStudentDashboard() {
       document.getElementById("btnStartP2").addEventListener("click", () => startQuiz("P2"));
     }
 
+    // --- 4. BLOCO RECUPERAÇÃO DA PROVA 2 (25 QUESTÕES - 0,2 CADA = 5,0 - FACULTADA A TODOS) ---
+    if (recRecuperacao2 && recRecuperacao2.score !== undefined) {
+      boxRec2.innerHTML = `
+        <div class="exam-option-info">
+          <h4>4. Recuperação da Prova 2 - Portugol, Ed. Digital, Computação e IA (25 questões)</h4>
+          <p>✅ Concluída | Nota obtida: <strong>${Number(recRecuperacao2.score).toFixed(1)}</strong> / 5,0</p>
+        </div>
+        <span style="color: #27ae60; font-weight: 600;">Realizada</span>
+      `;
+    } else {
+      boxRec2.innerHTML = `
+        <div class="exam-option-info">
+          <h4>4. Recuperação da Prova 2 (25 questões - Facultativa para todos)</h4>
+          <p>Conteúdo da Prova 2 | Sorteio de 25 questões (Vale até 5,0 pontos - 0,2 cada).</p>
+        </div>
+        <button class="btn-action" id="btnStartRec2">Realizar Recuperação 2</button>
+      `;
+      document.getElementById("btnStartRec2").addEventListener("click", () => startQuiz("REC2"));
+    }
+
   } catch (err) {
     console.error("Erro ao ler Firebase:", err);
     boxP1.innerHTML = `<p style='color:red;'>Erro ao conectar com o banco de dados (${err.message}).</p>`;
@@ -809,6 +833,9 @@ function startQuiz(mode) {
   } else if (mode === "P2") {
     selectedQuestions = [...questionBankP2].sort(() => 0.5 - Math.random()).slice(0, 30);
     titleText = "Prova 2 (Portugol, Ed. Digital, Computação e IA) - 30 Questões (0,1 cada | Vale 3,0)";
+  } else if (mode === "REC2") {
+    selectedQuestions = [...questionBankP2].sort(() => 0.5 - Math.random()).slice(0, 25);
+    titleText = "Recuperação da Prova 2 (Portugol, Ed. Digital, Computação e IA) - 25 Questões (0,2 cada | Vale 5,0)";
   }
 
   renderQuestions();
@@ -825,7 +852,6 @@ function renderQuestions() {
   container.innerHTML = "";
 
   selectedQuestions.forEach((q, index) => {
-    // Embaralha as alternativas para cada estudante
     const shuffledOptions = [...q.options].sort(() => 0.5 - Math.random());
 
     const qDiv = document.createElement("div");
@@ -868,8 +894,9 @@ async function submitQuiz(e) {
     }
   });
 
-  // Prova 2 = 30 questões x 0,1 | Prova 1 e Rec = 15 questões x 0,2
+  // Prova 2 = 30 questões x 0,1 (máx 3,0) | Recuperação 2 = 25 questões x 0,2 (máx 5,0) | Prova 1 & Rec 1 = 15 questões x 0,2 (máx 3,0)
   const pointPerQuestion = currentExamMode === "P2" ? 0.1 : 0.2;
+  const maxScore = currentExamMode === "REC2" ? "5,0" : "3,0";
   const finalScore = parseFloat((correctCount * pointPerQuestion).toFixed(1));
   const studentKey = makeFirebaseKey(selectedStudent);
   const now = new Date();
@@ -887,12 +914,12 @@ async function submitQuiz(e) {
   let targetPath = "evaluations_8f";
   if (currentExamMode === "REC") targetPath = "evaluations_8f_rec";
   if (currentExamMode === "P2") targetPath = "evaluations_8f_p2";
+  if (currentExamMode === "REC2") targetPath = "evaluations_8f_p2_rec";
 
   try {
     await dbPut(`${targetPath}/${studentKey}`, record);
 
-    // Exibe a nota obtida imediatamente na tela de conclusão
-    document.getElementById("finalScoreDisplay").textContent = `Nota: ${finalScore.toFixed(1)} / 3,0`;
+    document.getElementById("finalScoreDisplay").textContent = `Nota: ${finalScore.toFixed(1)} / ${maxScore}`;
     document.getElementById("finalHitsDisplay").textContent = `Você acertou ${correctCount} de ${totalQ} questões.`;
 
     document.getElementById("cardQuiz").style.display = "none";
@@ -924,39 +951,48 @@ function initAdminPage() {
 
 async function loadAdminData() {
   try {
-    const [dataP1, dataRec, dataP2] = await Promise.all([
+    const [dataP1, dataRec, dataP2, dataRec2] = await Promise.all([
       dbGet("evaluations_8f"),
       dbGet("evaluations_8f_rec"),
-      dbGet("evaluations_8f_p2")
+      dbGet("evaluations_8f_p2"),
+      dbGet("evaluations_8f_p2_rec")
     ]);
 
     const tbody = document.querySelector("#adminTable tbody");
     tbody.innerHTML = "";
     consolidatedRows = [];
 
-    let countP1 = 0, countRec = 0, countP2 = 0;
-    let scoresP2 = [];
+    let countP1 = 0, countRec = 0, countP2 = 0, countRec2 = 0;
+    let scoresRec2 = [];
 
     studentList.forEach(student => {
       const r1 = findStudentRecord(dataP1, student);
       const rRec = findStudentRecord(dataRec, student);
       const r2 = findStudentRecord(dataP2, student);
+      const rRec2 = findStudentRecord(dataRec2, student);
 
       if (r1) countP1++;
       if (rRec) countRec++;
-      if (r2) {
-        countP2++;
-        scoresP2.push(Number(r2.score));
+      if (r2) countP2++;
+      if (rRec2) {
+        countRec2++;
+        scoresRec2.push(Number(rRec2.score));
       }
 
       const s1 = r1 && r1.score !== undefined ? Number(r1.score) : null;
       const sRec = rRec && rRec.score !== undefined ? Number(rRec.score) : null;
       const s2 = r2 && r2.score !== undefined ? Number(r2.score) : null;
+      const sRec2 = rRec2 && rRec2.score !== undefined ? Number(rRec2.score) : null;
 
       let finalP1 = null;
       if (s1 !== null && sRec !== null) finalP1 = Math.max(s1, sRec);
       else if (s1 !== null) finalP1 = s1;
       else if (sRec !== null) finalP1 = sRec;
+
+      let finalP2 = null;
+      if (s2 !== null && sRec2 !== null) finalP2 = Math.max(s2, sRec2);
+      else if (s2 !== null) finalP2 = s2;
+      else if (sRec2 !== null) finalP2 = sRec2;
 
       const row = {
         studentName: student,
@@ -964,8 +1000,11 @@ async function loadAdminData() {
         rec: sRec !== null ? sRec.toFixed(1) : "-",
         finalP1: finalP1 !== null ? finalP1.toFixed(1) : "-",
         p2: s2 !== null ? s2.toFixed(1) : "-",
+        rec2: sRec2 !== null ? sRec2.toFixed(1) : "-",
+        finalP2: finalP2 !== null ? finalP2.toFixed(1) : "-",
         tabsRec: rRec ? (rRec.tabSwitches || 0) : 0,
-        tabsP2: r2 ? (r2.tabSwitches || 0) : 0
+        tabsP2: r2 ? (r2.tabSwitches || 0) : 0,
+        tabsRec2: rRec2 ? (rRec2.tabSwitches || 0) : 0
       };
 
       consolidatedRows.push(row);
@@ -977,6 +1016,8 @@ async function loadAdminData() {
         <td>${row.rec} ${row.tabsRec > 0 ? `<small style="color:#c0392b;">(${row.tabsRec}x aba)</small>` : ""}</td>
         <td><strong>${row.finalP1}</strong></td>
         <td>${row.p2} ${row.tabsP2 > 0 ? `<small style="color:#c0392b;">(${row.tabsP2}x aba)</small>` : ""}</td>
+        <td>${row.rec2} ${row.tabsRec2 > 0 ? `<small style="color:#c0392b;">(${row.tabsRec2}x aba)</small>` : ""}</td>
+        <td><strong>${row.finalP2}</strong></td>
       `;
       tbody.appendChild(tr);
     });
@@ -984,12 +1025,13 @@ async function loadAdminData() {
     document.getElementById("mTotalP1").textContent = `${countP1} / 33`;
     document.getElementById("mTotalRec").textContent = `${countRec} / 33`;
     document.getElementById("mTotalP2").textContent = `${countP2} / 33`;
+    document.getElementById("mTotalRec2").textContent = `${countRec2} / 33`;
 
-    if (scoresP2.length > 0) {
-      const avgP2 = (scoresP2.reduce((a, b) => a + b, 0) / scoresP2.length).toFixed(1);
-      document.getElementById("mAverageP2").textContent = avgP2;
+    if (scoresRec2.length > 0) {
+      const avgRec2 = (scoresRec2.reduce((a, b) => a + b, 0) / scoresRec2.length).toFixed(1);
+      document.getElementById("mAverageRec2").textContent = avgRec2;
     } else {
-      document.getElementById("mAverageP2").textContent = "0.0";
+      document.getElementById("mAverageRec2").textContent = "0.0";
     }
 
   } catch (err) {
@@ -1001,10 +1043,10 @@ function exportToCSV() {
   if (consolidatedRows.length === 0) return;
 
   let csvContent = "\uFEFF";
-  csvContent += "Estudante;Prova 1;Recuperacao P1;Nota Final P1;Prova 2 (max 3.0)\n";
+  csvContent += "Estudante;Prova 1;Recuperacao P1;Nota Final P1;Prova 2 (max 3.0);Recuperacao P2 (max 5.0);Nota Final P2\n";
 
   consolidatedRows.forEach(r => {
-    csvContent += `"${r.studentName}";"${r.p1}";"${r.rec}";"${r.finalP1}";"${r.p2}"\n`;
+    csvContent += `"${r.studentName}";"${r.p1}";"${r.rec}";"${r.finalP1}";"${r.p2}";"${r.rec2}";"${r.finalP2}"\n`;
   });
 
   const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
@@ -1018,13 +1060,16 @@ function exportToCSV() {
 }
 
 async function resetDatabase() {
-  const choice = prompt("Qual etapa deseja resetar?\nDigite 1 para Recuperação (evaluations_8f_rec)\nDigite 2 para Prova 2 (evaluations_8f_p2)\n(As notas da 1ª chamada original não serão apagadas)");
+  const choice = prompt("Qual etapa deseja resetar?\nDigite 1 para Recuperação P1 (evaluations_8f_rec)\nDigite 2 para Prova 2 (evaluations_8f_p2)\nDigite 3 para Recuperação P2 (evaluations_8f_p2_rec)\n(As notas da 1ª chamada original não serão apagadas)");
 
-  if (choice !== "1" && choice !== "2") return;
+  if (choice !== "1" && choice !== "2" && choice !== "3") return;
 
   const confirmPass = prompt("Digite a senha do admin para confirmar a exclusão:");
   if (confirmPass === "masaju1820") {
-    const node = choice === "1" ? "evaluations_8f_rec" : "evaluations_8f_p2";
+    let node = "evaluations_8f_rec";
+    if (choice === "2") node = "evaluations_8f_p2";
+    if (choice === "3") node = "evaluations_8f_p2_rec";
+
     try {
       await dbDelete(node);
       alert("Registros apagados com sucesso!");
