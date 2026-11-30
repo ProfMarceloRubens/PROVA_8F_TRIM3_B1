@@ -479,7 +479,7 @@ const questionBankP2 = [
     text: "Como são chamadas essas mídias sintéticas manipuladas por IA para imitar pessoas reais e qual o principal perigo associado a elas?",
     options: [
       "Deepfakes; podem ser usadas para aplicar golpes financeiros, difamar pessoas e espalhar desinformação",
-      "Planilhas eletrônicas; podem apagar o sistema operacional do computador",
+      "Planilhas eletricas; podem apagar o sistema operacional do computador",
       "Antivírus; servem para proteger contas bancárias contra invasores",
       "Cookies; servem apenas para salvar o idioma preferido em sites de compras"
     ],
@@ -670,22 +670,31 @@ function initStudentPage() {
 
   select.addEventListener("change", renderStudentDashboard);
 
-  document.getElementById("btnAdminAccess").addEventListener("click", () => {
-    const pass = prompt("Digite a senha do Administrador:");
-    if (pass === "masaju1820") {
-      window.location.href = "admin.html";
-    } else if (pass !== null) {
-      alert("Senha incorreta!");
-    }
-  });
+  const btnAdmin = document.getElementById("btnAdminAccess");
+  if (btnAdmin) {
+    btnAdmin.addEventListener("click", () => {
+      const pass = prompt("Digite a senha do Administrador:");
+      if (pass === "masaju1820") {
+        window.location.href = "admin.html";
+      } else if (pass !== null) {
+        alert("Senha incorreta!");
+      }
+    });
+  }
 
-  document.getElementById("quizForm").addEventListener("submit", submitQuiz);
+  const quizForm = document.getElementById("quizForm");
+  if (quizForm) {
+    quizForm.addEventListener("submit", submitQuiz);
+  }
 
-  document.getElementById("btnBackHome").addEventListener("click", () => {
-    document.getElementById("cardSuccess").style.display = "none";
-    document.getElementById("cardLogin").style.display = "block";
-    renderStudentDashboard();
-  });
+  const btnBackHome = document.getElementById("btnBackHome");
+  if (btnBackHome) {
+    btnBackHome.addEventListener("click", () => {
+      document.getElementById("cardSuccess").style.display = "none";
+      document.getElementById("cardLogin").style.display = "block";
+      renderStudentDashboard();
+    });
+  }
 }
 
 async function renderStudentDashboard() {
@@ -704,7 +713,15 @@ async function renderStudentDashboard() {
   const boxP1 = document.getElementById("boxProva1");
   const boxRec = document.getElementById("boxRec");
   const boxP2 = document.getElementById("boxProva2");
-  const boxRec2 = document.getElementById("boxRec2");
+  let boxRec2 = document.getElementById("boxRec2");
+
+  // Cria automaticamente o container boxRec2 caso o index.html esteja em cache antigo
+  if (!boxRec2) {
+    boxRec2 = document.createElement("div");
+    boxRec2.className = "exam-option-card";
+    boxRec2.id = "boxRec2";
+    dashboard.appendChild(boxRec2);
+  }
 
   boxP1.innerHTML = "<p>Consultando banco de dados...</p>";
   boxRec.innerHTML = "";
@@ -713,10 +730,10 @@ async function renderStudentDashboard() {
 
   try {
     const [dataP1, dataRec, dataP2, dataRec2] = await Promise.all([
-      dbGet("evaluations_8f"),
-      dbGet("evaluations_8f_rec"),
-      dbGet("evaluations_8f_p2"),
-      dbGet("evaluations_8f_p2_rec")
+      dbGet("evaluations_8f").catch(() => null),
+      dbGet("evaluations_8f_rec").catch(() => null),
+      dbGet("evaluations_8f_p2").catch(() => null),
+      dbGet("evaluations_8f_p2_rec").catch(() => null)
     ]);
 
     const recP1 = findStudentRecord(dataP1, selectedStudent);
@@ -952,10 +969,10 @@ function initAdminPage() {
 async function loadAdminData() {
   try {
     const [dataP1, dataRec, dataP2, dataRec2] = await Promise.all([
-      dbGet("evaluations_8f"),
-      dbGet("evaluations_8f_rec"),
-      dbGet("evaluations_8f_p2"),
-      dbGet("evaluations_8f_p2_rec")
+      dbGet("evaluations_8f").catch(() => null),
+      dbGet("evaluations_8f_rec").catch(() => null),
+      dbGet("evaluations_8f_p2").catch(() => null),
+      dbGet("evaluations_8f_p2_rec").catch(() => null)
     ]);
 
     const tbody = document.querySelector("#adminTable tbody");
@@ -1022,16 +1039,24 @@ async function loadAdminData() {
       tbody.appendChild(tr);
     });
 
-    document.getElementById("mTotalP1").textContent = `${countP1} / 33`;
-    document.getElementById("mTotalRec").textContent = `${countRec} / 33`;
-    document.getElementById("mTotalP2").textContent = `${countP2} / 33`;
-    document.getElementById("mTotalRec2").textContent = `${countRec2} / 33`;
+    const elTotalP1 = document.getElementById("mTotalP1");
+    const elTotalRec = document.getElementById("mTotalRec");
+    const elTotalP2 = document.getElementById("mTotalP2");
+    const elTotalRec2 = document.getElementById("mTotalRec2");
+    const elAvgRec2 = document.getElementById("mAverageRec2");
 
-    if (scoresRec2.length > 0) {
-      const avgRec2 = (scoresRec2.reduce((a, b) => a + b, 0) / scoresRec2.length).toFixed(1);
-      document.getElementById("mAverageRec2").textContent = avgRec2;
-    } else {
-      document.getElementById("mAverageRec2").textContent = "0.0";
+    if (elTotalP1) elTotalP1.textContent = `${countP1} / 33`;
+    if (elTotalRec) elTotalRec.textContent = `${countRec} / 33`;
+    if (elTotalP2) elTotalP2.textContent = `${countP2} / 33`;
+    if (elTotalRec2) elTotalRec2.textContent = `${countRec2} / 33`;
+
+    if (elAvgRec2) {
+      if (scoresRec2.length > 0) {
+        const avgRec2 = (scoresRec2.reduce((a, b) => a + b, 0) / scoresRec2.length).toFixed(1);
+        elAvgRec2.textContent = avgRec2;
+      } else {
+        elAvgRec2.textContent = "0.0";
+      }
     }
 
   } catch (err) {
